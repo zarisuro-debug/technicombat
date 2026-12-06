@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0A1128">
+  <title>Tips and Tricks | TECHNICOMBAT</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Arial, sans-serif;
+      background: #000;
+      color: #fff;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      min-height: 100svh;
+      margin: 0;
+      background: #000;
+    }
+
+    .app {
+      width: min(100%, 900px);
+      min-height: 100vh;
+      min-height: 100svh;
+      margin: 0 auto;
+      padding: 18px clamp(18px, 4vw, 36px) 28px;
+      background: #0A1128;
+    }
+
+    .back-link {
+      display: inline-block;
+      color: #D90429;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    h1 {
+      margin: 18px 0 20px;
+      font-size: 30px;
+      line-height: 1.15;
+    }
+
+    .filter {
+      margin-bottom: 18px;
+    }
+
+    .filter label {
+      display: block;
+      margin-bottom: 7px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    select {
+      width: 100%;
+      min-height: 46px;
+      padding: 0 10px;
+      border: 1px solid rgb(255 255 255 / 18%);
+      border-left: 4px solid #D90429;
+      border-radius: 4px;
+      background: #000;
+      color: #fff;
+      font: inherit;
+      font-size: 14px;
+    }
+
+    .back-link:focus-visible,
+    select:focus-visible {
+      outline: 2px solid #fff;
+      outline-offset: 3px;
+    }
+
+    .tips-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .tip-card {
+      padding: 17px;
+      border: 1px solid rgb(255 255 255 / 12%);
+      border-left: 4px solid #D90429;
+      border-radius: 5px;
+      background: #000;
+    }
+
+    .tip-card[hidden] {
+      display: none;
+    }
+
+    .tip-category {
+      display: inline-block;
+      margin-bottom: 8px;
+      color: #D90429;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+
+    .tip-card h2 {
+      margin: 0 0 7px;
+      font-size: 17px;
+    }
+
+    .tip-card p {
+      margin: 0;
+      color: rgb(255 255 255 / 72%);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    @media (min-width: 640px) {
+      .tips-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <a class="back-link" href="index.html">← Home</a>
+    <h1>Tips and Tricks</h1>
+
+    <div class="filter">
+      <label for="topic-filter">Topic</label>
+      <select id="topic-filter" name="topic">
+        <option value="all">All topics</option>
+        <option value="training">Training</option>
+        <option value="safety">Safety</option>
+        <option value="recovery">Recovery</option>
+        <option value="mindset">Mindset</option>
+      </select>
+    </div>
+
+    <section class="tips-grid" aria-label="Martial arts training tips" aria-live="polite">
+      <article class="tip-card" data-category="training">
+        <span class="tip-category">Training</span>
+        <h2>Warm up gradually</h2>
+        <p>Start with easy movement and follow your coach’s warm-up before practicing at full pace.</p>
+      </article>
+      <article class="tip-card" data-category="training">
+        <span class="tip-category">Training</span>
+        <h2>Build speed after control</h2>
+        <p>Practice new techniques slowly first. Ask your coach for feedback, then increase speed as your form improves.</p>
+      </article>
+      <article class="tip-card" data-category="safety">
+        <span class="tip-category">Safety</span>
+        <h2>Agree on intensity</h2>
+        <p>Talk with your training partner before drills or sparring, and stop if either of you feels uncomfortable.</p>
+      </article>
+      <article class="tip-card" data-category="safety">
+        <span class="tip-category">Safety</span>
+        <h2>Check your protective gear</h2>
+        <p>Use the gear your coach recommends and make sure it fits securely before training.</p>
+      </article>
+      <article class="tip-card" data-category="recovery">
+        <span class="tip-category">Recovery</span>
+        <h2>Take breaks and hydrate</h2>
+        <p>Rest between rounds and drink water. Stop and tell your coach if you feel dizzy or unwell.</p>
+      </article>
+      <article class="tip-card" data-category="mindset">
+        <span class="tip-category">Mindset</span>
+        <h2>Keep one takeaway</h2>
+        <p>After class, note one thing you learned and one question to ask at your next session.</p>
+      </article>
+    </section>
+  </main>
+  <script>
+    const topicFilter = document.querySelector("#topic-filter");
+    const tipCards = [...document.querySelectorAll(".tip-card")];
+
+    topicFilter.addEventListener("change", () => {
+      tipCards.forEach((card) => {
+        card.hidden = topicFilter.value !== "all" && card.dataset.category !== topicFilter.value;
+      });
+    });
+  </script>
+</body>
+</html>

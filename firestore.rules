@@ -1,0 +1,88 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function owns(userId) {
+      return signedIn() && request.auth.uid == userId;
+    }
+
+    match /users/{userId} {
+      allow read: if owns(userId);
+      allow create: if owns(userId)
+        && request.resource.data.keys().hasOnly(['displayName', 'email', 'createdAt', 'updatedAt'])
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() <= 80
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+      allow update: if owns(userId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName', 'updatedAt'])
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() <= 80
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if false;
+
+      match /favorites/{clipId} {
+        allow read: if owns(userId);
+        allow create: if owns(userId)
+          && request.resource.data.keys().hasOnly(['clipId', 'createdAt'])
+          && request.resource.data.clipId == clipId
+          && request.resource.data.createdAt == request.time
+          && exists(/databases/$(database)/documents/techniqueClips/$(clipId))
+          && get(/databases/$(database)/documents/techniqueClips/$(clipId)).data.status == 'published';
+        allow delete: if owns(userId);
+        allow update: if false;
+      }
+    }
+
+    match /techniqueClips/{clipId} {
+      allow read: if resource.data.status == 'published'
+        || (signedIn() && resource.data.userId == request.auth.uid);
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly([
+          'title', 'sport', 'difficulty', 'userId', 'status', 'videoUrl',
+          'durationSeconds', 'fileSize', 'createdAt'
+        ])
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.title is string
+        && request.resource.data.title.size() >= 3
+        && request.resource.data.title.size() <= 80
+        && request.resource.data.sport in [
+          'boxing', 'jiu-jitsu', 'kickboxing', 'muay-thai', 'wrestling',
+          'judo', 'karate', 'taekwondo', 'sambo', 'combat-sambo',
+          'krav-maga', 'self-defense', 'aikido', 'kung-fu', 'sanda',
+          'hapkido', 'capoeira', 'savate', 'pankration', 'silat', 'other'
+        ]
+        && request.resource.data.difficulty is int
+        && request.resource.data.difficulty >= 1
+        && request.resource.data.difficulty <= 5
+        && request.resource.data.status == 'published'
+        && request.resource.data.videoUrl is string
+        && request.resource.data.videoUrl.matches('https://res\\.cloudinary\\.com/[A-Za-z0-9_-]+/video/upload/.+')
+        && request.resource.data.durationSeconds is number
+        && request.resource.data.durationSeconds >= 1
+        && request.resource.data.durationSeconds <= 10
+        && request.resource.data.fileSize is int
+        && request.resource.data.fileSize > 0
+        && request.resource.data.fileSize <= 25000000
+        && request.resource.data.createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    match /reports/{reportId} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['clipId', 'userId', 'reason', 'createdAt'])
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.clipId is string
+        && reportId == request.resource.data.clipId + '_' + request.auth.uid
+        && request.resource.data.reason in ['inappropriate', 'unsafe', 'spam', 'other']
+        && request.resource.data.createdAt == request.time
+        && exists(/databases/$(database)/documents/techniqueClips/$(request.resource.data.clipId))
+        && get(/databases/$(database)/documents/techniqueClips/$(request.resource.data.clipId)).data.status == 'published';
+      allow read, update, delete: if false;
+    }
+  }
+}

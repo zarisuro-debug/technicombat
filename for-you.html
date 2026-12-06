@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0A1128">
+  <title>For You | TECHNICOMBAT</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Arial, sans-serif;
+      background: #000;
+      color: #fff;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      min-height: 100svh;
+      margin: 0;
+      background: #000;
+    }
+
+    .app {
+      width: min(100%, 900px);
+      min-height: 100vh;
+      min-height: 100svh;
+      margin: 0 auto;
+      padding: 18px clamp(18px, 4vw, 36px) 28px;
+      background: #0A1128;
+    }
+
+    .back-link {
+      display: inline-block;
+      color: #D90429;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .page-nav {
+      display: flex;
+      justify-content: flex-start;
+      gap: 12px;
+    }
+
+    .page-nav a {
+      color: #D90429;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    h1 {
+      margin: 18px 0 20px;
+      font-size: 30px;
+      line-height: 1.15;
+    }
+
+    .filters {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .filter label {
+      display: block;
+      margin-bottom: 7px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    select {
+      width: 100%;
+      min-height: 46px;
+      padding: 0 10px;
+      border: 1px solid rgb(255 255 255 / 18%);
+      border-left: 4px solid #D90429;
+      border-radius: 4px;
+      background: #000;
+      color: #fff;
+      font: inherit;
+      font-size: 14px;
+    }
+
+    .back-link:focus-visible,
+    select:focus-visible {
+      outline: 2px solid #fff;
+      outline-offset: 3px;
+    }
+
+    .video-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .video-card {
+      overflow: hidden;
+      border: 1px solid rgb(255 255 255 / 12%);
+      border-radius: 6px;
+      background: #000;
+    }
+
+    .video-card video {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      object-fit: cover;
+    }
+
+    .video-details {
+      padding: 13px 15px 15px;
+    }
+
+    .video-details h2 {
+      margin: 0 0 8px;
+      font-size: 17px;
+    }
+
+    .video-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      color: rgb(255 255 255 / 72%);
+      font-size: 13px;
+    }
+
+    .video-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 13px;
+    }
+
+    .clip-action {
+      min-height: 42px;
+      padding: 0 12px;
+      border: 1px solid rgb(255 255 255 / 20%);
+      border-radius: 4px;
+      background: #0A1128;
+      color: #fff;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .clip-action[aria-pressed="true"] {
+      border-color: #D90429;
+      color: #ff526d;
+    }
+
+    .clip-action:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .clip-action-status {
+      min-height: 0;
+      margin: 8px 0 0;
+      color: rgb(255 255 255 / 70%);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .difficulty-stars {
+      color: #D90429;
+      letter-spacing: 2px;
+    }
+
+    .upload-panel {
+      margin-bottom: 18px;
+      padding: 16px;
+      border: 1px solid rgb(255 255 255 / 12%);
+      border-radius: 6px;
+      background: #000;
+    }
+
+    .upload-panel h2 {
+      margin: 0 0 14px;
+      font-size: 18px;
+    }
+
+    .upload-panel[hidden],
+    .sign-in-prompt[hidden] {
+      display: none;
+    }
+
+    .upload-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .upload-field {
+      min-width: 0;
+    }
+
+    .upload-field.full-width {
+      grid-column: 1 / -1;
+    }
+
+    .upload-field label,
+    .report-dialog label {
+      display: block;
+      margin-bottom: 7px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .upload-field input,
+    .upload-field select,
+    .report-dialog select {
+      width: 100%;
+      min-height: 46px;
+      padding: 0 10px;
+      border: 1px solid rgb(255 255 255 / 18%);
+      border-left: 4px solid #D90429;
+      border-radius: 4px;
+      background: #0A1128;
+      color: #fff;
+      font: inherit;
+      font-size: 14px;
+    }
+
+    .upload-field input[type="file"] {
+      height: auto;
+      padding: 10px;
+      font-size: 12px;
+    }
+
+    .upload-hint,
+    .sign-in-prompt {
+      color: rgb(255 255 255 / 70%);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .upload-hint {
+      margin: 9px 0 12px;
+    }
+
+    .sign-in-prompt {
+      margin: 0 0 18px;
+    }
+
+    .sign-in-prompt a {
+      color: #ff526d;
+      font-weight: 700;
+    }
+
+    .upload-button,
+    .report-dialog button {
+      min-height: 46px;
+      padding: 0 16px;
+      border: 0;
+      border-radius: 4px;
+      background: #D90429;
+      color: #fff;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .upload-button:disabled,
+    .report-dialog button:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    progress {
+      display: block;
+      width: 100%;
+      height: 8px;
+      margin-top: 12px;
+      accent-color: #D90429;
+    }
+
+    .feed-status,
+    .report-status {
+      min-height: 18px;
+      margin: 10px 0 0;
+      color: #fff;
+      font-size: 13px;
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+    }
+
+    .report-dialog {
+      width: min(100% - 32px, 420px);
+      padding: 20px;
+      border: 1px solid rgb(255 255 255 / 20%);
+      border-radius: 6px;
+      background: #0A1128;
+      color: #fff;
+    }
+
+    .report-dialog::backdrop {
+      background: rgb(0 0 0 / 75%);
+    }
+
+    .report-dialog h2 {
+      margin: 0 0 16px;
+      font-size: 20px;
+    }
+
+    .dialog-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .report-dialog .secondary-button {
+      border: 1px solid rgb(255 255 255 / 20%);
+      background: transparent;
+    }
+
+    .empty-state {
+      display: flex;
+      min-height: 180px;
+      grid-column: 1 / -1;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 22px;
+      border: 1px solid rgb(255 255 255 / 12%);
+      border-radius: 6px;
+      background: #000;
+      text-align: center;
+    }
+
+    .empty-state[hidden],
+    .video-card[hidden] {
+      display: none;
+    }
+
+    .empty-state svg {
+      width: 36px;
+      height: 36px;
+      margin-bottom: 12px;
+      color: #D90429;
+    }
+
+    .empty-state h2 {
+      margin: 0 0 7px;
+      font-size: 17px;
+    }
+
+    .empty-state p {
+      max-width: 300px;
+      margin: 0;
+      color: rgb(255 255 255 / 68%);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    @media (min-width: 640px) {
+      .video-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <nav class="page-nav" aria-label="Page navigation">
+      <a class="back-link" href="index.html">← Home</a>
+    </nav>
+    <h1>For You</h1>
+
+    <p class="sign-in-prompt" id="sign-in-prompt" hidden>
+      <a href="account.html">Sign in</a> to post clips, save favorites, and report videos.
+    </p>
+
+    <form class="upload-panel" id="upload-form" hidden>
+      <h2>Share a technique</h2>
+      <div class="upload-grid">
+        <div class="upload-field full-width">
+          <label for="clip-title">Technique name</label>
+          <input id="clip-title" name="title" type="text" minlength="3" maxlength="80" required placeholder="e.g. Basic jab cross">
+        </div>
+        <div class="upload-field">
+          <label for="upload-sport">Sport</label>
+          <select id="upload-sport" name="sport" required>
+            <option value="boxing">Boxing</option>
+            <option value="jiu-jitsu">Jiu-Jitsu</option>
+            <option value="kickboxing">Kickboxing</option>
+            <option value="muay-thai">Muay Thai</option>
+            <option value="wrestling">Wrestling</option>
+            <option value="judo">Judo</option>
+            <option value="karate">Karate</option>
+            <option value="taekwondo">Taekwondo</option>
+            <option value="sambo">Sambo</option>
+            <option value="combat-sambo">Combat Sambo</option>
+            <option value="krav-maga">Krav Maga</option>
+            <option value="self-defense">Self-Defense</option>
+            <option value="aikido">Aikido</option>
+            <option value="kung-fu">Kung Fu</option>
+            <option value="sanda">Sanda</option>
+            <option value="hapkido">Hapkido</option>
+            <option value="capoeira">Capoeira</option>
+            <option value="savate">Savate</option>
+            <option value="pankration">Pankration</option>
+            <option value="silat">Silat</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <div class="upload-field">
+          <label for="upload-difficulty">Difficulty</label>
+          <select id="upload-difficulty" name="difficulty" required>
+            <option value="1">1 star</option>
+            <option value="2">2 stars</option>
+            <option value="3" selected>3 stars</option>
+            <option value="4">4 stars</option>
+            <option value="5">5 stars</option>
+          </select>
+        </div>
+        <div class="upload-field full-width">
+          <label for="clip-file">MP4 video</label>
+          <input id="clip-file" name="video" type="file" accept="video/mp4,.mp4" required>
+        </div>
+      </div>
+      <p class="upload-hint">MP4 only · 1–10 seconds · up to 25 MiB. Uploads are checked before they appear publicly.</p>
+      <button class="upload-button" id="upload-button" type="submit">Upload clip</button>
+      <progress id="upload-progress" max="1" value="0" aria-label="Video upload progress" hidden></progress>
+      <p class="feed-status" id="upload-status" role="status" aria-live="polite"></p>
+    </form>
+
+    <div class="filters">
+      <div class="filter">
+        <label for="sport-filter">Sport</label>
+        <select id="sport-filter" name="sport">
+          <option value="all">All sports</option>
+          <optgroup label="Popular sports">
+            <option value="boxing">Boxing</option>
+            <option value="jiu-jitsu">Jiu-Jitsu</option>
+            <option value="kickboxing">Kickboxing</option>
+            <option value="muay-thai">Muay Thai</option>
+            <option value="wrestling">Wrestling</option>
+            <option value="judo">Judo</option>
+            <option value="karate">Karate</option>
+            <option value="taekwondo">Taekwondo</option>
+            <option value="sambo">Sambo</option>
+          </optgroup>
+          <optgroup label="More disciplines">
+            <option value="combat-sambo">Combat Sambo</option>
+            <option value="krav-maga">Krav Maga</option>
+            <option value="self-defense">Self-Defense</option>
+            <option value="aikido">Aikido</option>
+            <option value="kung-fu">Kung Fu</option>
+            <option value="sanda">Sanda</option>
+            <option value="hapkido">Hapkido</option>
+            <option value="capoeira">Capoeira</option>
+            <option value="savate">Savate</option>
+            <option value="pankration">Pankration</option>
+            <option value="silat">Silat</option>
+            <option value="other">Other</option>
+          </optgroup>
+        </select>
+      </div>
+      <div class="filter">
+        <label for="difficulty-filter">Difficulty</label>
+        <select id="difficulty-filter" name="difficulty">
+          <option value="all">All difficulties</option>
+          <option value="1">1 star</option>
+          <option value="2">2 stars</option>
+          <option value="3">3 stars</option>
+          <option value="4">4 stars</option>
+          <option value="5">5 stars</option>
+        </select>
+      </div>
+    </div>
+
+    <p class="feed-status" id="feed-status" role="status" aria-live="polite"></p>
+
+    <section class="video-grid" id="video-grid" aria-label="Technique videos" aria-live="polite">
+      <article class="empty-state" id="empty-state">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="5" y="9" width="38" height="30" rx="4"></rect>
+          <path d="m20 17 11 7-11 7V17Z"></path>
+        </svg>
+        <h2 id="empty-title">No technique videos yet</h2>
+        <p>Videos added to the library will appear here.</p>
+      </article>
+    </section>
+  </main>
+  <dialog class="report-dialog" id="report-dialog" aria-labelledby="report-title">
+    <form id="report-form">
+      <h2 id="report-title">Report this clip</h2>
+      <label for="report-reason">Reason</label>
+      <select id="report-reason" required>
+        <option value="unsafe">Unsafe technique</option>
+        <option value="inappropriate">Inappropriate content</option>
+        <option value="spam">Spam</option>
+        <option value="other">Other</option>
+      </select>
+      <p class="report-status" id="report-status" role="status" aria-live="polite"></p>
+      <div class="dialog-actions">
+        <button type="submit">Send report</button>
+        <button class="secondary-button" id="cancel-report" type="button">Cancel</button>
+      </div>
+    </form>
+  </dialog>
+  <script type="module">
+    import { initializeClipFeed } from "/src/clip-feed.js";
+    initializeClipFeed();
+    document.querySelector("#cancel-report").addEventListener("click", () => {
+      document.querySelector("#report-dialog").close();
+    });
+  </script>
+</body>
+</html>

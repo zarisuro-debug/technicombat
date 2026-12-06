@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0A1128">
+  <title>My Notes and Tips | TECHNICOMBAT</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Arial, sans-serif;
+      background: #000;
+      color: #fff;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      min-height: 100svh;
+      margin: 0;
+      background: #000;
+    }
+
+    .app {
+      width: min(100%, 900px);
+      min-height: 100vh;
+      min-height: 100svh;
+      margin: 0 auto;
+      padding: 18px clamp(18px, 4vw, 36px) 28px;
+      background: #0A1128;
+    }
+
+    .page-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .page-links a {
+      color: #D90429;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    h1 {
+      margin: 18px 0 20px;
+      font-size: 28px;
+      line-height: 1.15;
+    }
+
+    .note-form {
+      padding: 17px;
+      border: 1px solid rgb(255 255 255 / 12%);
+      border-radius: 6px;
+      background: #000;
+    }
+
+    .note-form label {
+      display: block;
+      margin-bottom: 7px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    select,
+    textarea {
+      width: 100%;
+      margin-bottom: 15px;
+      padding: 12px;
+      border: 1px solid rgb(255 255 255 / 18%);
+      border-left: 4px solid #D90429;
+      border-radius: 4px;
+      background: #0A1128;
+      color: #fff;
+      font: inherit;
+      font-size: 15px;
+    }
+
+    select {
+      min-height: 48px;
+      padding-top: 0;
+      padding-bottom: 0;
+    }
+
+    textarea {
+      min-height: 120px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    select:focus-visible,
+    textarea:focus-visible,
+    button:focus-visible,
+    .page-links a:focus-visible {
+      outline: 2px solid #fff;
+      outline-offset: 3px;
+    }
+
+    .form-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .storage-hint {
+      color: rgb(255 255 255 / 65%);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .save-button,
+    .delete-button {
+      min-height: 48px;
+      padding: 0 18px;
+      border: 0;
+      border-radius: 4px;
+      background: #D90429;
+      color: #fff;
+      font: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .save-button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .status {
+      min-height: 18px;
+      margin: 10px 0 0;
+      color: #fff;
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .notes-section {
+      margin-top: 26px;
+    }
+
+    .notes-heading {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .notes-heading h2 {
+      margin: 0;
+      font-size: 20px;
+    }
+
+    .note-count {
+      color: rgb(255 255 255 / 65%);
+      font-size: 12px;
+    }
+
+    .notes-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .note-card,
+    .empty-state {
+      padding: 16px;
+      border: 1px solid rgb(255 255 255 / 12%);
+      border-left: 4px solid #D90429;
+      border-radius: 5px;
+      background: #000;
+    }
+
+    .note-card[hidden],
+    .empty-state[hidden] {
+      display: none;
+    }
+
+    .note-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .note-category {
+      color: #D90429;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .note-date {
+      color: rgb(255 255 255 / 58%);
+      font-size: 12px;
+    }
+
+    .note-content {
+      margin: 0 0 14px;
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    .delete-button {
+      min-height: 40px;
+      padding: 0 13px;
+      border: 1px solid rgb(255 255 255 / 18%);
+      background: transparent;
+      font-size: 13px;
+    }
+
+    .empty-state {
+      color: rgb(255 255 255 / 72%);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    @media (min-width: 640px) {
+      .notes-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <nav class="page-links" aria-label="Page navigation">
+      <a href="index.html">← Home</a>
+      <a href="tips-and-tricks.html">Browse Tips and Tricks →</a>
+    </nav>
+    <h1>My Notes and Tips</h1>
+
+    <form class="note-form" id="note-form">
+      <label for="note-category">Note type</label>
+      <select id="note-category" name="category">
+        <option value="training">Training note</option>
+        <option value="saved-tip">Saved tip</option>
+        <option value="coach-question">Question for coach</option>
+      </select>
+
+      <label for="note-content">What do you want to remember?</label>
+      <textarea id="note-content" name="content" maxlength="1200" placeholder="Write a technique reminder, training goal, or question..." required></textarea>
+
+      <div class="form-footer">
+        <span class="storage-hint">Notes are saved on this device.</span>
+        <button class="save-button" id="save-button" type="submit">Save note</button>
+      </div>
+      <p class="status" id="status-message" role="status" aria-live="polite"></p>
+    </form>
+
+    <section class="notes-section" aria-labelledby="notes-heading">
+      <div class="notes-heading">
+        <h2 id="notes-heading">Your notes</h2>
+        <span class="note-count" id="note-count"></span>
+      </div>
+      <div class="notes-list" id="notes-list" aria-live="polite">
+        <p class="empty-state" id="empty-state">Your notes and saved tips will appear here.</p>
+      </div>
+    </section>
+  </main>
+  <script>
+    const storageKey = "technicombat-notes-v1";
+    const form = document.querySelector("#note-form");
+    const categoryField = document.querySelector("#note-category");
+    const contentField = document.querySelector("#note-content");
+    const saveButton = document.querySelector("#save-button");
+    const statusMessage = document.querySelector("#status-message");
+    const notesList = document.querySelector("#notes-list");
+    const noteCount = document.querySelector("#note-count");
+    let notes = [];
+
+    function isValidNote(note) {
+      return note &&
+        typeof note.id === "string" &&
+        typeof note.category === "string" &&
+        typeof note.content === "string" &&
+        Number.isFinite(note.createdAt);
+    }
+
+    function renderNotes() {
+      notesList.querySelectorAll(".note-card").forEach((card) => card.remove());
+      const emptyState = document.querySelector("#empty-state");
+      emptyState.hidden = notes.length > 0;
+      noteCount.textContent = notes.length === 1 ? "1 note" : `${notes.length} notes`;
+
+      [...notes].sort((a, b) => b.createdAt - a.createdAt).forEach((note) => {
+        const card = document.createElement("article");
+        card.className = "note-card";
+
+        const meta = document.createElement("div");
+        meta.className = "note-meta";
+
+        const category = document.createElement("span");
+        category.className = "note-category";
+        category.textContent = {
+          training: "Training note",
+          "saved-tip": "Saved tip",
+          "coach-question": "Question for coach"
+        }[note.category] || "Note";
+
+        const date = document.createElement("time");
+        date.className = "note-date";
+        date.dateTime = new Date(note.createdAt).toISOString();
+        date.textContent = new Date(note.createdAt).toLocaleDateString();
+        meta.append(category, date);
+
+        const content = document.createElement("p");
+        content.className = "note-content";
+        content.textContent = note.content;
+
+        const deleteButton = document.createElement("button");
+        deleteButton.className = "delete-button";
+        deleteButton.type = "button";
+        deleteButton.textContent = "Delete";
+        deleteButton.setAttribute("aria-label", `Delete ${category.textContent.toLowerCase()}`);
+        deleteButton.addEventListener("click", () => {
+          saveNotes(notes.filter((savedNote) => savedNote.id !== note.id), "Note deleted.");
+        });
+
+        card.append(meta, content, deleteButton);
+        notesList.append(card);
+      });
+    }
+
+    function saveNotes(updatedNotes, successMessage) {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(updatedNotes));
+      } catch {
+        statusMessage.textContent = "Could not save your notes. Check browser storage and try again.";
+        return false;
+      }
+      notes = updatedNotes;
+      renderNotes();
+      statusMessage.textContent = successMessage;
+      return true;
+    }
+
+    let loaded = false;
+    try {
+      const storedNotes = localStorage.getItem(storageKey);
+      if (storedNotes !== null) {
+        const parsedNotes = JSON.parse(storedNotes);
+        if (!Array.isArray(parsedNotes) || !parsedNotes.every(isValidNote)) {
+          throw new TypeError("Saved notes have an invalid format.");
+        }
+        notes = parsedNotes;
+      }
+      loaded = true;
+    } catch {
+      statusMessage.textContent = "Could not load saved notes. Your existing notes were left unchanged.";
+      saveButton.disabled = true;
+    }
+    if (loaded) renderNotes();
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const content = contentField.value.trim();
+      if (!content) {
+        statusMessage.textContent = "Write a note before saving.";
+        contentField.focus();
+        return;
+      }
+
+      const createdAt = Date.now();
+      const note = {
+        id: `${createdAt}-${Math.random().toString(36).slice(2)}`,
+        category: categoryField.value,
+        content,
+        createdAt
+      };
+      if (saveNotes([...notes, note], "Note saved on this device.")) {
+        contentField.value = "";
+        categoryField.value = "training";
+      }
+    });
+  </script>
+</body>
+</html>
